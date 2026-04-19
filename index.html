@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CODEX OBSCURA — A Compendium of Web Craft</title>
+<meta name="description" content="A hand-built compendium of browser-native coding demonstrations: generative art, audio synthesis, cellular automata, physics, games, and typography." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#1a1814;
+    --paper:#f2ecdf;
+    --paper-2:#e8e0cc;
+    --red:#b8281e;
+    --ochre:#c08a2e;
+    --blue:#24465f;
+    --muted:#6b6356;
+    --rule:#1a1814;
+    --hair:1px;
+    --ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-out-expo:cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-quart:cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  /* Night Edition — inverted warm typography, preserves editorial identity */
+  html[data-theme="night"]{
+    --ink:#f0e6d2;
+    --paper:#15120d;
+    --paper-2:#1e1a13;
+    --red:#e8533f;
+    --ochre:#e2b558;
+    --blue:#6ba2c4;
+    --muted:#8a7f6c;
+    --rule:#f0e6d2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink)}
+  html{transition:background .6s var(--ease-out-expo)}
+  body{
+    font-family:'Fraunces',Georgia,serif;
+    font-feature-settings:"ss01","ss02","liga","dlig";
+    font-optical-sizing:auto;
+    line-height:1.5;
+    overflow-x:hidden;
+    padding-bottom:40px;
+    background-image:
+      radial-gradient(rgba(26,24,20,.035) 1px, transparent 1px),
+      radial-gradient(rgba(26,24,20,.025) 1px, transparent 1px);
+    background-size:3px 3px, 7px 7px;
+    background-position:0 0, 1px 1px;
+    transition:color .6s var(--ease-out-expo);
+  }
+  html[data-theme="night"] body{
+    background-image:
+      radial-gradient(rgba(240,230,210,.04) 1px, transparent 1px),
+      radial-gradient(rgba(240,230,210,.03) 1px, transparent 1px);
+  }
+  /* paper grain overlay */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.010) 0 1px, transparent 1px 4px);
+    mix-blend-mode:multiply;
+  }
+  .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-feature-settings:"liga" 0}
+  .smallcaps{font-variant-caps:all-small-caps;letter-spacing:.12em}
+  .italic{font-style:italic}
+  a{color:inherit}
+  hr.rule{border:0;border-top:1px solid var(--rule);margin:0}
+  hr.double{border:0;border-top:3px double var(--rule);margin:0}
+
+  /* ——— MASTHEAD ——— */
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px;position:relative;z-index:2}
+  .masthead{padding:22px 0 10px;border-bottom:3px double var(--ink)}
+  .masthead-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .masthead-top .dot{display:inline-block;width:6px;height:6px;background:var(--red);border-radius:50%;vertical-align:middle;margin:0 6px}
+  .title{
+    font-family:'Fraunces',serif;
+    font-weight:900;
+    font-size:clamp(54px,11vw,168px);
+    line-height:.9;
+    letter-spacing:-.03em;
+    text-align:center;
+    padding:14px 0 6px;
+    font-variation-settings:"opsz" 144,"SOFT" 30;
+  }
+  .title em{
+    font-style:italic;font-weight:400;
+    color:var(--red);
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+  .subtitle{
+    text-align:center;font-style:italic;font-size:18px;color:var(--muted);
+    padding-bottom:14px;border-top:1px solid var(--ink);padding-top:10px;margin-top:6px;
+  }
+  .edition-bar{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+
+  /* ——— SECTIONS ——— */
+  section.chapter{padding:64px 0 40px;border-bottom:1px solid var(--ink);position:relative}
+  .chapter-head{display:grid;grid-template-columns:120px 1fr auto;gap:24px;align-items:end;margin-bottom:28px}
+  .chap-num{
+    font-family:'Fraunces',serif;font-weight:900;font-style:italic;
+    font-size:84px;line-height:.85;color:var(--red);
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+  .chap-title{font-size:clamp(28px,4vw,48px);font-weight:700;line-height:1;letter-spacing:-.02em}
+  .chap-meta{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
+  .chap-meta span{display:block}
+  .lede{
+    font-size:19px;line-height:1.55;max-width:62ch;margin-bottom:28px;
+    column-count:1;
+  }
+  .lede::first-letter{
+    font-family:'Fraunces',serif;font-weight:900;
+    float:left;font-size:72px;line-height:.82;
+    padding:4px 10px 0 0;color:var(--red);
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+
+  /* ——— DEMO CARDS ——— */
+  .demo{
+    border:1px solid var(--ink);
+    background:var(--paper);
+    position:relative;
+    box-shadow:6px 6px 0 var(--ink);
+    overflow:hidden;
+  }
+  .demo-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 14px;border-bottom:1px solid var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    background:var(--paper-2);
+  }
+  .demo-head .dots{display:flex;gap:6px}
+  .demo-head .dots i{width:9px;height:9px;border:1px solid var(--ink);border-radius:50%;display:block;background:var(--paper)}
+  .demo-head .dots i:nth-child(1){background:var(--red)}
+  .demo-head .dots i:nth-child(2){background:var(--ochre)}
+  .demo-head .dots i:nth-child(3){background:var(--blue)}
+  .demo-body{padding:0}
+  .demo-footer{border-top:1px dashed var(--ink);padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;display:flex;justify-content:space-between;color:var(--muted);background:var(--paper-2)}
+
+  /* ——— TOC ——— */
+  .toc{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:0;
+    border:1px solid var(--ink);margin:28px 0 10px;
+    background:var(--paper);
+  }
+  .toc a{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:14px 18px;text-decoration:none;
+    border-bottom:1px dashed var(--ink);
+    transition:background .2s;
+  }
+  .toc a:nth-child(odd){border-right:1px dashed var(--ink)}
+  .toc a:nth-last-child(-n+2){border-bottom:none}
+  .toc a:hover{background:var(--paper-2)}
+  .toc .num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--red);letter-spacing:.12em}
+  .toc .name{font-size:19px;font-style:italic;flex:1;padding:0 10px;position:relative}
+  .toc .name::after{content:"";position:absolute;left:0;right:0;bottom:6px;border-bottom:1px dotted var(--muted);z-index:0}
+  .toc .name span{background:var(--paper);padding-right:8px;position:relative;z-index:1}
+  .toc a:hover .name span{background:var(--paper-2)}
+  .toc .pg{font-family:'JetBrains Mono',monospace;font-size:13px}
+
+  /* ——— GENERATIVE ART ——— */
+  #genart{display:block;width:100%;height:520px;background:#f2ecdf;cursor:crosshair}
+
+  /* ——— 3D CUBE ——— */
+  .cube-stage{height:520px;display:grid;place-items:center;perspective:1200px;background:
+    radial-gradient(circle at 50% 50%, var(--paper) 0%, var(--paper-2) 100%);
+    position:relative;overflow:hidden;
+  }
+  .cube-stage::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(26,24,20,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,24,20,.08) 1px, transparent 1px);
+    background-size:36px 36px;
+    mask-image:radial-gradient(circle at center, black 20%, transparent 70%);
+  }
+  .cube{
+    width:220px;height:220px;position:relative;transform-style:preserve-3d;
+    animation:spin 22s linear infinite;
+  }
+  .face{
+    position:absolute;inset:0;border:1px solid var(--ink);
+    display:grid;place-items:center;font-family:'Fraunces',serif;font-size:84px;font-weight:900;font-style:italic;
+    background:var(--paper);color:var(--ink);
+    box-shadow:inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--ink);
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+  .face.f1{transform:translateZ(110px);color:var(--red)}
+  .face.f2{transform:rotateY(90deg) translateZ(110px);color:var(--blue)}
+  .face.f3{transform:rotateY(180deg) translateZ(110px)}
+  .face.f4{transform:rotateY(-90deg) translateZ(110px);color:var(--ochre)}
+  .face.f5{transform:rotateX(90deg) translateZ(110px)}
+  .face.f6{transform:rotateX(-90deg) translateZ(110px);color:var(--red)}
+  @keyframes spin{
+    0%{transform:rotateX(-20deg) rotateY(0)}
+    100%{transform:rotateX(-20deg) rotateY(360deg)}
+  }
+
+  /* ——— SYNTH ——— */
+  .synth{padding:22px;display:flex;flex-direction:column;gap:16px;background:var(--paper)}
+  .synth-controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .synth-controls label{display:flex;gap:8px;align-items:center}
+  .synth-controls select,.synth-controls input[type=range]{
+    font-family:inherit;font-size:11px;border:1px solid var(--ink);background:var(--paper);padding:4px 6px;
+  }
+  .keyboard{display:flex;height:180px;user-select:none;border:1px solid var(--ink);background:var(--ink);position:relative}
+  .key{flex:1;border-right:1px solid var(--ink);background:#f7f2e6;position:relative;cursor:pointer;transition:background .08s}
+  .key:last-child{border-right:none}
+  .key.black{
+    position:absolute;top:0;width:6.5%;height:62%;background:var(--ink);
+    z-index:2;border:1px solid var(--ink);box-shadow:0 2px 0 #000;
+  }
+  .key.active{background:var(--red);color:var(--paper)}
+  .key.black.active{background:var(--red)}
+  .key .lbl{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+  .key.black .lbl{color:#888;bottom:6px}
+
+  /* ——— LIFE ——— */
+  #life{display:block;width:100%;height:460px;background:var(--paper);cursor:pointer}
+  .life-ctrl{display:flex;gap:10px;padding:12px 14px;border-top:1px dashed var(--ink);align-items:center;flex-wrap:wrap;background:var(--paper-2);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .btn{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    padding:6px 12px;background:var(--paper);border:1px solid var(--ink);cursor:pointer;
+    box-shadow:2px 2px 0 var(--ink);transition:transform .1s,box-shadow .1s;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+  .btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .btn.red{background:var(--red);color:var(--paper)}
+
+  /* ——— CHART ——— */
+  .chart-wrap{padding:22px;background:var(--paper)}
+  #chart{width:100%;height:420px;display:block}
+  .chart-caption{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);padding:10px 0 0;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+
+  /* ——— PHYSICS ——— */
+  #physics{display:block;width:100%;height:480px;background:var(--paper);cursor:crosshair}
+
+  /* ——— SNAKE ——— */
+  .snake-wrap{display:grid;grid-template-columns:1fr 220px;gap:0;min-height:460px}
+  #snake{display:block;width:100%;height:100%;background:var(--paper);border-right:1px solid var(--ink)}
+  .snake-side{padding:22px;background:var(--paper-2);display:flex;flex-direction:column;gap:16px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .snake-side h4{font-family:'Fraunces',serif;font-style:italic;font-size:22px;font-weight:700;text-transform:none;letter-spacing:0}
+  .score{font-family:'Fraunces',serif;font-weight:900;font-size:54px;color:var(--red);line-height:1;font-variation-settings:"opsz" 144}
+  .snake-dir{display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px);gap:4px;justify-content:center;padding-top:8px}
+  .snake-dir .btn{padding:0;display:grid;place-items:center;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+  .snake-dir .up{grid-column:2;grid-row:1}
+  .snake-dir .lt{grid-column:1;grid-row:2}
+  .snake-dir .dn{grid-column:2;grid-row:2}
+  .snake-dir .rt{grid-column:3;grid-row:2}
+
+  /* ——— CSS ART ——— */
+  .css-art-stage{
+    height:520px;display:grid;place-items:center;
+    background:linear-gradient(180deg,#e8d8a8 0%,#d8b878 55%,#a86838 55%,#8a4a28 100%);
+    position:relative;overflow:hidden;
+  }
+  .sun{
+    width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fff4c8, #f2a32c 60%, #c16226 100%);
+    box-shadow:0 0 60px rgba(242,163,44,.8), 0 0 120px rgba(242,163,44,.5);
+    position:absolute;top:18%;right:18%;
+    animation:float 8s ease-in-out infinite;
+  }
+  .sun::before,.sun::after{
+    content:"";position:absolute;left:-40px;right:-40px;height:10px;background:#c16226;
+    border-radius:6px;opacity:.6;top:52%;
+  }
+  .sun::after{top:60%;left:-20px;right:-20px;background:#8a4a28;height:8px;opacity:.5}
+  .mountain{
+    position:absolute;bottom:45%;left:-5%;width:60%;height:38%;
+    background:linear-gradient(135deg,#6a4028 0%,#4a2818 100%);
+    clip-path:polygon(0 100%,30% 10%,55% 60%,75% 20%,100% 100%);
+  }
+  .mountain-2{
+    position:absolute;bottom:45%;right:-10%;width:55%;height:32%;
+    background:linear-gradient(135deg,#8a5838 0%,#5a3420 100%);
+    clip-path:polygon(0 100%,20% 40%,45% 8%,70% 45%,100% 100%);
+  }
+  .palm{
+    position:absolute;bottom:5%;left:10%;width:14px;height:28%;
+    background:linear-gradient(90deg,#3a1f10 40%,#2a1408 100%);
+    border-radius:4px;
+  }
+  .palm::before{
+    content:"";position:absolute;top:-50px;left:-60px;width:140px;height:90px;
+    background:radial-gradient(ellipse at 50% 90%,#2a1f10 0,#2a1f10 35%,transparent 36%),
+      radial-gradient(ellipse at 20% 60%,#1a1408 0,#1a1408 30%,transparent 31%),
+      radial-gradient(ellipse at 80% 60%,#1a1408 0,#1a1408 30%,transparent 31%);
+  }
+  .palm.p2{left:75%;height:34%}
+  .pelican{
+    position:absolute;top:30%;left:25%;font-size:22px;color:#2a1408;
+    animation:fly 14s linear infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @keyframes fly{0%{transform:translateX(0)}100%{transform:translateX(120vw)}}
+
+  /* ——— GLITCH TYPOGRAPHY ——— */
+  .glitch-stage{
+    min-height:520px;display:grid;place-items:center;padding:40px 20px;
+    background:var(--ink);color:var(--paper);position:relative;overflow:hidden;
+  }
+  .glitch-stage::before{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+    pointer-events:none;
+  }
+  .glitch{
+    font-family:'Fraunces',serif;font-weight:900;font-style:italic;
+    font-size:clamp(60px,12vw,180px);line-height:.9;letter-spacing:-.04em;
+    position:relative;text-align:center;
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+  .glitch::before,.glitch::after{
+    content:attr(data-text);position:absolute;inset:0;
+  }
+  .glitch::before{color:var(--red);transform:translate(4px,0);mix-blend-mode:screen;clip-path:polygon(0 0,100% 0,100% 45%,0 45%);animation:glitch1 3s infinite steps(1)}
+  .glitch::after{color:#4a8aaa;transform:translate(-4px,0);mix-blend-mode:screen;clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%);animation:glitch2 2.4s infinite steps(1)}
+  @keyframes glitch1{0%{transform:translate(4px,0)}10%{transform:translate(-3px,2px)}20%{transform:translate(5px,-1px)}30%{transform:translate(4px,0)}100%{transform:translate(4px,0)}}
+  @keyframes glitch2{0%{transform:translate(-4px,0)}15%{transform:translate(3px,-2px)}30%{transform:translate(-5px,1px)}45%{transform:translate(-4px,0)}100%{transform:translate(-4px,0)}}
+  .scramble{padding-top:32px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#d3a55a;letter-spacing:.1em}
+
+  /* ——— COLOPHON ——— */
+  .colophon{padding:56px 0 40px;text-align:center;border-top:3px double var(--ink)}
+  .colophon h3{font-family:'Fraunces',serif;font-weight:900;font-style:italic;font-size:46px;padding-bottom:8px;font-variation-settings:"opsz" 144,"SOFT" 100}
+  .colophon p{max-width:48ch;margin:0 auto;color:var(--muted);font-size:16px;line-height:1.6}
+  .ornament{font-size:28px;color:var(--red);padding:14px 0}
+
+  /* marginalia */
+  .marginalia{
+    border-left:3px solid var(--red);padding:6px 14px;
+    font-style:italic;color:var(--muted);font-size:15px;
+    margin:18px 0;background:rgba(192,138,46,.06);
+  }
+
+  /* drop caps & pull */
+  .pull{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(24px,2.6vw,32px);line-height:1.2;padding:20px 0;color:var(--ink);max-width:30ch}
+  .pull::before{content:"“";font-size:2em;color:var(--red);line-height:0;vertical-align:-0.25em;margin-right:.1em}
+
+  /* responsive */
+  @media (max-width:780px){
+    .chapter-head{grid-template-columns:1fr;gap:8px}
+    .chap-num{font-size:62px}
+    .chap-meta{text-align:left}
+    .toc{grid-template-columns:1fr}
+    .toc a:nth-child(odd){border-right:none}
+    .snake-wrap{grid-template-columns:1fr}
+    #snake{border-right:none;border-bottom:1px solid var(--ink);aspect-ratio:1}
+    .cube-stage{height:400px}
+    .cube{transform:scale(.75)}
+  }
+
+  /* ——— CUSTOM CURSOR (editorial ink) ——— */
+  @media (hover: hover) and (pointer: fine){
+    html{cursor:none}
+    a,button,.key,.toc a,#theme-toggle,.btn,#shortcut-hint,[data-cursor="ink"]{cursor:none}
+    .cursor-dot,.cursor-ring{
+      position:fixed;left:0;top:0;pointer-events:none;z-index:9999;
+      mix-blend-mode:difference;will-change:transform;
+      transform:translate3d(-100px,-100px,0);
+    }
+    .cursor-dot{
+      width:6px;height:6px;border-radius:50%;background:#f2ecdf;
+      transition:transform .08s linear, width .25s var(--ease-spring), height .25s var(--ease-spring);
+    }
+    .cursor-ring{
+      width:34px;height:34px;border:1px solid #f2ecdf;border-radius:50%;
+      transition:transform .18s var(--ease-out-expo), width .35s var(--ease-spring), height .35s var(--ease-spring), border-radius .35s var(--ease-spring), border-color .35s;
+    }
+    body.cur-hover .cursor-ring{width:58px;height:58px}
+    body.cur-press .cursor-dot{width:12px;height:12px}
+    body.cur-press .cursor-ring{width:22px;height:22px}
+    body.cur-text .cursor-ring{width:4px;height:30px;border-radius:2px}
+    body.cur-text .cursor-dot{opacity:0}
+  }
+  .no-cursor{cursor:none !important}
+
+  /* ——— SCROLL PROGRESS (press rail) ——— */
+  #scroll-progress{
+    position:fixed;top:0;left:0;right:0;height:3px;z-index:1000;
+    background:linear-gradient(90deg,var(--paper-2) 0 0) no-repeat;
+    background-size:0% 100%;pointer-events:none;
+  }
+  #scroll-progress::before{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,var(--red) 0%,var(--ochre) 50%,var(--red) 100%);
+    background-size:200% 100%;
+    width:var(--sp,0%);
+    transition:width .05s linear;
+    box-shadow:0 0 8px rgba(184,40,30,.4);
+    animation:rail-shimmer 3s linear infinite;
+  }
+  @keyframes rail-shimmer{
+    0%{background-position:0% 0}
+    100%{background-position:200% 0}
+  }
+
+  /* ——— CHAPTER INDICATOR (right margin) ——— */
+  #chapter-nav{
+    position:fixed;right:18px;top:50%;transform:translateY(-50%);
+    z-index:900;display:flex;flex-direction:column;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    opacity:0;transition:opacity .5s var(--ease-out-expo);
+  }
+  #chapter-nav.show{opacity:1}
+  #chapter-nav a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--muted);
+    position:relative;justify-content:flex-end;
+    transition:color .3s, transform .3s var(--ease-spring);
+  }
+  #chapter-nav a .cn-label{
+    opacity:0;transform:translateX(8px);
+    transition:opacity .3s var(--ease-out-expo), transform .3s var(--ease-out-expo);
+    background:var(--paper);padding:2px 8px;border:1px solid var(--ink);
+    box-shadow:2px 2px 0 var(--ink);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  #chapter-nav a:hover .cn-label,#chapter-nav a.active .cn-label{opacity:1;transform:translateX(0)}
+  #chapter-nav a .cn-dot{
+    width:10px;height:10px;border:1px solid var(--ink);background:var(--paper);
+    flex-shrink:0;transition:all .3s var(--ease-spring);
+    transform:rotate(45deg);
+  }
+  #chapter-nav a:hover .cn-dot{background:var(--ochre);transform:rotate(45deg) scale(1.3)}
+  #chapter-nav a.active .cn-dot{background:var(--red);transform:rotate(45deg) scale(1.4)}
+  #chapter-nav a.active{color:var(--ink)}
+  @media (max-width:1100px){ #chapter-nav{display:none} }
+
+  /* ——— THEME TOGGLE ——— */
+  #theme-toggle{
+    position:fixed;top:14px;right:14px;z-index:900;
+    display:flex;align-items:center;gap:0;
+    border:1px solid var(--ink);background:var(--paper);
+    box-shadow:3px 3px 0 var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;
+    overflow:hidden;padding:0;
+    transition:transform .2s var(--ease-spring),box-shadow .2s;
+  }
+  #theme-toggle:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  #theme-toggle:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  #theme-toggle button{
+    background:transparent;border:none;padding:8px 12px;
+    font:inherit;color:var(--muted);cursor:pointer;position:relative;z-index:2;
+    transition:color .3s;
+  }
+  #theme-toggle button.active{color:var(--paper)}
+  #theme-toggle .tt-slide{
+    position:absolute;top:0;bottom:0;left:0;width:50%;
+    background:var(--ink);z-index:1;
+    transition:transform .4s var(--ease-spring);
+  }
+  html[data-theme="night"] #theme-toggle .tt-slide{transform:translateX(100%)}
+
+  /* ——— KEYBOARD HINT + SHORTCUT PANEL ——— */
+  #shortcut-hint{
+    position:fixed;bottom:52px;right:14px;z-index:850;
+    display:flex;align-items:center;gap:8px;
+    padding:8px 12px;background:var(--paper);border:1px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);
+    transition:transform .25s var(--ease-spring),box-shadow .2s,opacity .3s;
+    opacity:0;transform:translateY(12px);
+  }
+  #shortcut-hint.show{opacity:1;transform:translateY(0)}
+  #shortcut-hint:hover{color:var(--ink);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+  #shortcut-hint kbd{
+    display:inline-block;padding:2px 6px;border:1px solid var(--ink);
+    background:var(--paper-2);font-family:inherit;font-size:10px;
+    box-shadow:1px 1px 0 var(--ink);
+  }
+  #shortcut-modal{
+    position:fixed;inset:0;z-index:1100;display:none;
+    align-items:center;justify-content:center;
+    background:rgba(26,24,20,.7);backdrop-filter:blur(4px);
+  }
+  #shortcut-modal.open{display:flex;animation:fadeIn .3s ease}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  #shortcut-modal .sm-card{
+    background:var(--paper);border:1px solid var(--ink);
+    box-shadow:8px 8px 0 var(--ink);
+    padding:28px 36px;min-width:min(440px,90vw);
+    animation:slideUp .4s var(--ease-spring);
+  }
+  @keyframes slideUp{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  #shortcut-modal h3{font-family:'Fraunces',serif;font-weight:900;font-style:italic;font-size:32px;margin-bottom:18px;font-variation-settings:"opsz" 144,"SOFT" 100}
+  #shortcut-modal .sm-row{
+    display:flex;justify-content:space-between;align-items:center;gap:24px;
+    padding:10px 0;border-bottom:1px dashed var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.06em;
+  }
+  #shortcut-modal .sm-row:last-child{border-bottom:none}
+  #shortcut-modal .sm-row span:first-child{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+  #shortcut-modal kbd{
+    display:inline-block;padding:3px 8px;margin:0 2px;border:1px solid var(--ink);
+    background:var(--paper-2);font-family:inherit;font-size:11px;
+    box-shadow:1.5px 1.5px 0 var(--ink);
+  }
+  #shortcut-modal .sm-close{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;
+    text-transform:uppercase;margin-top:20px;color:var(--muted);text-align:right;
+  }
+
+  /* ——— LIVE STATS FOOTER (compositor's strip) ——— */
+  #stats-strip{
+    position:fixed;bottom:0;left:0;right:0;z-index:850;
+    background:var(--ink);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:7px 18px;
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-top:1px solid var(--ink);
+    transform:translateY(0);
+    transition:transform .4s var(--ease-spring);
+  }
+  #stats-strip.hide{transform:translateY(110%)}
+  #stats-strip .st{display:inline-flex;gap:8px;align-items:center}
+  #stats-strip .st b{font-weight:700;color:var(--ochre)}
+  #stats-strip .st .blink{
+    display:inline-block;width:6px;height:6px;background:var(--red);border-radius:50%;
+    animation:blink 1.4s steps(2) infinite;
+  }
+  @keyframes blink{0%,50%{opacity:1}50.01%,100%{opacity:.25}}
+  @media (max-width:780px){
+    #stats-strip{font-size:9px;padding:6px 10px;gap:10px}
+    #stats-strip .st.hide-sm{display:none}
+  }
+
+  /* ——— ENHANCED REVEAL (word-by-word) ——— */
+  .word-reveal{display:inline-block;overflow:hidden;vertical-align:top}
+  .word-reveal > span{
+    display:inline-block;transform:translateY(110%);
+    transition:transform .8s var(--ease-out-expo);
+    transition-delay:calc(var(--i,0) * 35ms);
+  }
+  .word-reveal.in > span{transform:translateY(0)}
+
+  /* ——— PER-LETTER TITLE REVEAL ——— */
+  .letter-reveal{display:inline-block}
+  .letter-reveal .ltr{
+    display:inline-block;opacity:0;transform:translateY(40%) rotate(-3deg);
+    transition:opacity .6s var(--ease-out-expo), transform .7s var(--ease-spring);
+    transition-delay:calc(var(--i,0) * 28ms);
+  }
+  .letter-reveal.in .ltr{opacity:1;transform:translateY(0) rotate(0)}
+
+  /* ——— DROP CAP INK BLEED ——— */
+  .lede.in::first-letter{animation:inkBleed 1.1s var(--ease-out-expo) both}
+  @keyframes inkBleed{
+    0%{opacity:0;text-shadow:0 0 14px rgba(184,40,30,.8);transform:scale(1.1)}
+    100%{opacity:1;text-shadow:none}
+  }
+
+  /* ——— 3D DEMO CARD TILT ——— */
+  .demo{
+    transform-style:preserve-3d;
+    transition:transform .35s var(--ease-out-expo),box-shadow .35s var(--ease-out-expo);
+    will-change:transform;
+  }
+  @media (hover:hover) and (pointer:fine){
+    .demo:hover{
+      box-shadow:10px 10px 0 var(--ink);
+      transform:translate(-2px,-2px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    }
+  }
+
+  /* ——— CHAPTER NUMBER REVEAL ——— */
+  .chap-num{position:relative;display:inline-block}
+  .reveal .chap-num{
+    opacity:0;transform:translateY(20px) scale(.8) rotate(-6deg);
+    transition:opacity .9s var(--ease-out-expo), transform 1s var(--ease-spring);
+  }
+  .reveal.in .chap-num{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+
+  /* ——— TOC ENHANCED ——— */
+  .toc a{
+    position:relative;overflow:hidden;
+    transition:background .3s var(--ease-out-expo);
+  }
+  .toc a::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:var(--red);transform:scaleY(0);transform-origin:bottom;
+    transition:transform .4s var(--ease-spring);
+  }
+  .toc a:hover::before{transform:scaleY(1);transform-origin:top}
+  .toc a .num{transition:color .3s,transform .3s var(--ease-spring);display:inline-block}
+  .toc a:hover .num{color:var(--red);transform:translateX(4px)}
+  .toc a .pg{transition:transform .3s var(--ease-spring);display:inline-block}
+  .toc a:hover .pg{transform:translateX(-4px);color:var(--red)}
+
+  /* ——— BUTTON RIPPLE / SHEEN ——— */
+  .btn{position:relative;overflow:hidden}
+  .btn::after{
+    content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.35) 50%,transparent 80%);
+    transform:translateX(-120%);transition:transform .7s var(--ease-out-expo);
+    pointer-events:none;
+  }
+  .btn:hover::after{transform:translateX(120%)}
+  html[data-theme="night"] .btn::after{background:linear-gradient(110deg,transparent 20%,rgba(0,0,0,.25) 50%,transparent 80%)}
+
+  /* ——— TITLE LOAD SEQUENCE ——— */
+  .title .ltr{display:inline-block;opacity:0;transform:translateY(60%) scaleY(.3);filter:blur(8px)}
+  .title.loaded .ltr{
+    opacity:1;transform:translateY(0) scaleY(1);filter:blur(0);
+    transition:opacity .9s var(--ease-out-expo), transform 1.1s var(--ease-spring), filter .7s var(--ease-out-expo);
+    transition-delay:calc(var(--i,0) * 60ms + 200ms);
+  }
+  .masthead-top,.subtitle,.edition-bar{
+    opacity:0;transform:translateY(8px);
+    animation:mastFade .8s var(--ease-out-expo) forwards;
+  }
+  .masthead-top{animation-delay:.1s}
+  .subtitle{animation-delay:1.2s}
+  .edition-bar{animation-delay:1.4s}
+  @keyframes mastFade{to{opacity:1;transform:translateY(0)}}
+
+  /* ——— PULL QUOTE ENHANCEMENT ——— */
+  .pull{position:relative;padding-left:24px}
+  .pull::after{
+    content:"";position:absolute;left:0;top:20px;bottom:20px;width:2px;
+    background:var(--red);
+    transform:scaleY(0);transform-origin:top;
+  }
+  .reveal.in .pull::after{transform:scaleY(1);transition:transform 1s var(--ease-out-expo) .3s}
+
+  /* ——— PARALLAX HOOKS for CSS landscape ——— */
+  .css-art-stage .sun,.css-art-stage .mountain,.css-art-stage .mountain-2,.css-art-stage .palm{
+    will-change:transform;
+  }
+
+  /* ——— CUBE INTERACTIVITY ——— */
+  .cube-stage:hover .cube{animation-duration:60s}
+  .cube-stage{cursor:grab}
+  .cube-stage:active{cursor:grabbing}
+
+  /* ——— KINETIC TYPOGRAPHY (new chapter) ——— */
+  .kinetic-stage{
+    min-height:560px;padding:40px 24px;
+    background:
+      radial-gradient(circle at 50% 50%, var(--paper) 0%, var(--paper-2) 100%);
+    position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  }
+  .kinetic-stage::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(26,24,20,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,24,20,.05) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(circle at center, black 30%, transparent 75%);
+    pointer-events:none;
+  }
+  .kinetic-word{
+    font-family:'Fraunces',serif;
+    font-size:clamp(72px,14vw,220px);
+    line-height:.85;letter-spacing:-.04em;
+    text-align:center;cursor:none;user-select:none;
+    position:relative;z-index:2;
+    font-variation-settings:"opsz" var(--kOpsz,80),"SOFT" var(--kSoft,50),"wght" var(--kWght,700);
+    transition:font-variation-settings .2s var(--ease-out-expo);
+  }
+  .kinetic-word em{
+    font-style:italic;color:var(--red);
+    font-variation-settings:"opsz" var(--kOpsz,80),"SOFT" var(--kSoft,100),"wght" var(--kWght,400);
+  }
+  .kinetic-controls{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;
+    width:100%;max-width:720px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);z-index:2;
+  }
+  .kinetic-controls .kc{
+    display:flex;flex-direction:column;gap:6px;
+    padding:12px 14px;background:var(--paper);border:1px solid var(--ink);
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .kinetic-controls .kc .kc-head{display:flex;justify-content:space-between}
+  .kinetic-controls .kc .kc-head b{font-weight:700;color:var(--red)}
+  .kinetic-controls input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;background:transparent;
+  }
+  .kinetic-controls input[type=range]::-webkit-slider-runnable-track{
+    height:2px;background:var(--ink);
+  }
+  .kinetic-controls input[type=range]::-moz-range-track{
+    height:2px;background:var(--ink);
+  }
+  .kinetic-controls input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;background:var(--red);
+    border:1px solid var(--ink);margin-top:-6px;cursor:pointer;transform:rotate(45deg);
+    transition:transform .15s;
+  }
+  .kinetic-controls input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;background:var(--red);border:1px solid var(--ink);
+    cursor:pointer;transform:rotate(45deg);
+  }
+  .kinetic-controls input[type=range]:hover::-webkit-slider-thumb{transform:rotate(45deg) scale(1.2)}
+  .kinetic-hint{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);text-align:center;z-index:2;
+  }
+
+  /* ——— INTRO OVERLAY ——— */
+  #intro-overlay{
+    position:fixed;inset:0;z-index:2000;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;
+    transition:opacity .6s var(--ease-out-expo), visibility .6s;
+  }
+  #intro-overlay.gone{opacity:0;visibility:hidden}
+  #intro-overlay .intro-inner{text-align:center;padding:0 20px}
+  #intro-overlay .intro-press{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;
+    color:var(--ochre);text-transform:uppercase;margin-bottom:18px;
+    animation:inPulse 1.2s linear infinite;
+  }
+  @keyframes inPulse{0%,100%{opacity:.4}50%{opacity:1}}
+  #intro-overlay .intro-title{
+    font-family:'Fraunces',serif;font-weight:900;font-style:italic;
+    font-size:clamp(40px,8vw,86px);line-height:.9;letter-spacing:-.03em;
+    font-variation-settings:"opsz" 144,"SOFT" 100;
+  }
+  #intro-overlay .intro-bar{
+    margin-top:26px;width:240px;height:2px;background:rgba(240,230,210,.2);
+    position:relative;overflow:hidden;margin-left:auto;margin-right:auto;
+  }
+  #intro-overlay .intro-bar::before{
+    content:"";position:absolute;top:0;left:0;bottom:0;width:0%;
+    background:var(--red);animation:barFill 1.3s var(--ease-out-expo) forwards;
+  }
+  @keyframes barFill{to{width:100%}}
+
+  /* ——— REDUCED MOTION ——— */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+    }
+    .cursor-dot,.cursor-ring{display:none}
+    html{cursor:auto}
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease-out-expo), transform .9s var(--ease-spring)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO / PRESS PRINT ============ -->
+<div id="intro-overlay" aria-hidden="true">
+  <div class="intro-inner">
+    <div class="intro-press">SETTING THE PRESS</div>
+    <div class="intro-title">Codex <em style="color:var(--red);font-weight:400">Obscura</em></div>
+    <div class="intro-bar"></div>
+  </div>
+</div>
+
+<!-- ============ CUSTOM CURSOR ============ -->
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<!-- ============ SCROLL RAIL ============ -->
+<div id="scroll-progress" aria-hidden="true"></div>
+
+<!-- ============ THEME TOGGLE ============ -->
+<div id="theme-toggle" role="group" aria-label="Edition">
+  <span class="tt-slide" aria-hidden="true"></span>
+  <button data-theme="day" class="active">Day</button>
+  <button data-theme="night">Night</button>
+</div>
+
+<!-- ============ CHAPTER NAV ============ -->
+<nav id="chapter-nav" aria-label="Chapters">
+  <a href="#genart-sec"   data-ch="I"><span class="cn-label">I · Drift</span><span class="cn-dot"></span></a>
+  <a href="#cube"         data-ch="II"><span class="cn-label">II · Solid</span><span class="cn-dot"></span></a>
+  <a href="#synth"        data-ch="III"><span class="cn-label">III · Synth</span><span class="cn-dot"></span></a>
+  <a href="#life-sec"     data-ch="IV"><span class="cn-label">IV · Life</span><span class="cn-dot"></span></a>
+  <a href="#chart-sec"    data-ch="V"><span class="cn-label">V · Chart</span><span class="cn-dot"></span></a>
+  <a href="#physics-sec"  data-ch="VI"><span class="cn-label">VI · Physics</span><span class="cn-dot"></span></a>
+  <a href="#snake-sec"    data-ch="VII"><span class="cn-label">VII · Snake</span><span class="cn-dot"></span></a>
+  <a href="#cssart"       data-ch="VIII"><span class="cn-label">VIII · Landscape</span><span class="cn-dot"></span></a>
+  <a href="#glitch"       data-ch="IX"><span class="cn-label">IX · Glitch</span><span class="cn-dot"></span></a>
+  <a href="#kinetic"      data-ch="X"><span class="cn-label">X · Elastic</span><span class="cn-dot"></span></a>
+</nav>
+
+<!-- ============ SHORTCUT HINT / MODAL ============ -->
+<button id="shortcut-hint" type="button" aria-label="Show shortcuts">
+  <kbd>?</kbd><span>shortcuts</span>
+</button>
+<div id="shortcut-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="sm-card">
+    <h3>Compositor's Keys</h3>
+    <div class="sm-row"><span>Toggle edition</span><span><kbd>T</kbd></span></div>
+    <div class="sm-row"><span>Play synth</span><span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd></span></div>
+    <div class="sm-row"><span>Sharps</span><span><kbd>W</kbd><kbd>E</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd></span></div>
+    <div class="sm-row"><span>Snake</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+    <div class="sm-row"><span>Jump to chapter</span><span><kbd>1</kbd>–<kbd>9</kbd><kbd>0</kbd></span></div>
+    <div class="sm-row"><span>Toggle stats strip</span><span><kbd>.</kbd></span></div>
+    <div class="sm-row"><span>Close this</span><span><kbd>Esc</kbd></span></div>
+    <div class="sm-close">press any key to dismiss</div>
+  </div>
+</div>
+
+<!-- ============ LIVE STATS STRIP ============ -->
+<div id="stats-strip" aria-hidden="true">
+  <span class="st"><span class="blink"></span><b>LIVE</b><span id="st-chapter">Prologue</span></span>
+  <span class="st hide-sm"><b>FPS</b><span id="st-fps">—</span></span>
+  <span class="st hide-sm"><b>CELLS</b><span id="st-cells">—</span></span>
+  <span class="st hide-sm"><b>PARTICLES</b><span id="st-particles">—</span></span>
+  <span class="st"><b>SESSION</b><span id="st-time">00:00</span></span>
+  <span class="st hide-sm"><b>PRESS</b><kbd style="background:transparent;border:1px solid var(--paper);padding:0 5px;font-size:9px">?</kbd></span>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="mono">Vol. I<span class="dot"></span>No. 01</div>
+      <div class="mono">Published in the Browser</div>
+      <div class="mono" id="today">—</div>
+    </div>
+    <h1 class="title" id="title-main">
+      <span class="letters" data-text="CODEX"></span>
+      <em><span class="letters" data-text="Obscura"></span></em>
+    </h1>
+    <div class="subtitle">A Compendium of Web Craft, Assembled by Mohamed Badr &mdash; with Eleven Live Apparatuses</div>
+    <div class="edition-bar">
+      <span>Hand-set in Fraunces &amp; JetBrains Mono</span>
+      <span>Single-file Edition · No Build Step</span>
+      <span>Runs Entirely in the Client</span>
+    </div>
+  </header>
+
+  <!-- ============ PROLOGUE ============ -->
+  <section class="chapter" id="prologue">
+    <div class="chapter-head">
+      <div class="chap-num">§</div>
+      <div>
+        <div class="chap-title">Of Ink, of Pixels, of Moving Parts</div>
+      </div>
+      <div class="chap-meta">
+        <span>Prologue</span>
+        <span>Read · 2 min</span>
+      </div>
+    </div>
+
+    <p class="lede">
+      This document is, at once, a demonstration and its own subject. Every chapter that follows is a working apparatus &mdash; a generative canvas that draws itself, an instrument you can play, a civilisation of cells that lives and dies on a grid. The code is printed nowhere; the code <em>is</em> the page. Hover, click, press keys. The compendium is meant to be disturbed.
+    </p>
+
+    <div class="marginalia">
+      Every apparatus below is written in plain HTML, CSS, and JavaScript. There is no framework, no build step, no network dependency beyond the two typefaces served from Google Fonts. Save this page; it will still work on a desert island.
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <a href="#genart"><span class="num">I.</span><span class="name"><span>Generative Drift</span></span><span class="pg">01</span></a>
+      <a href="#cube"><span class="num">II.</span><span class="name"><span>A Rotating Solid in CSS</span></span><span class="pg">02</span></a>
+      <a href="#synth"><span class="num">III.</span><span class="name"><span>The Paper Synthesiser</span></span><span class="pg">03</span></a>
+      <a href="#life"><span class="num">IV.</span><span class="name"><span>Conway &amp; the Glider</span></span><span class="pg">04</span></a>
+      <a href="#chart"><span class="num">V.</span><span class="name"><span>A Chart That Animates</span></span><span class="pg">05</span></a>
+      <a href="#physics"><span class="num">VI.</span><span class="name"><span>Unruly Particles</span></span><span class="pg">06</span></a>
+      <a href="#snake"><span class="num">VII.</span><span class="name"><span>Ouroboros, a Game</span></span><span class="pg">07</span></a>
+      <a href="#cssart"><span class="num">VIII.</span><span class="name"><span>A Landscape in Pure CSS</span></span><span class="pg">08</span></a>
+      <a href="#glitch"><span class="num">IX.</span><span class="name"><span>A Broken Type Machine</span></span><span class="pg">09</span></a>
+      <a href="#kinetic"><span class="num">X.</span><span class="name"><span>The Elastic Letter</span></span><span class="pg">10</span></a>
+      <a href="#colophon"><span class="num">XI.</span><span class="name"><span>Colophon &amp; Credits</span></span><span class="pg">11</span></a>
+    </nav>
+  </section>
+
+  <!-- ============ I. GENERATIVE ART ============ -->
+  <section class="chapter reveal" id="genart-sec">
+    <div class="chapter-head">
+      <div class="chap-num">I.</div>
+      <div>
+        <div class="chap-title">Generative Drift</div>
+      </div>
+      <div class="chap-meta">
+        <span>Canvas 2D · Perlin-like noise</span>
+        <span>~140 lines of JS</span>
+      </div>
+    </div>
+    <p class="lede">Thousands of particles set adrift on a vector field. Each frame, every particle reads the direction of a flowing invisible current and takes a short step along it. Move your cursor over the plate to stir the field. Click to reseed the world.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 1 · flow_field.canvas</div>
+        <div>2 500 agents</div>
+      </div>
+      <div class="demo-body"><canvas id="genart" aria-label="Generative flow field"></canvas></div>
+      <div class="demo-footer"><span>move → influence · click → reseed</span><span id="genart-fps">— fps</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ II. CUBE ============ -->
+  <section class="chapter reveal" id="cube">
+    <div class="chapter-head">
+      <div class="chap-num">II.</div>
+      <div>
+        <div class="chap-title">A Rotating Solid, in CSS Alone</div>
+      </div>
+      <div class="chap-meta">
+        <span>CSS 3D transforms</span>
+        <span>Zero JavaScript</span>
+      </div>
+    </div>
+    <p class="lede">No canvas, no WebGL, no scripts. Six elements, each rotated and translated into the third dimension by way of <span class="mono">transform: rotateY() translateZ()</span>, parented to a stage with perspective. The entire object is then spun by a CSS keyframe animation &mdash; one of the oldest tricks in the modern browser and still one of the prettiest.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 2 · cube.css</div>
+        <div>6 faces · 22 s period</div>
+      </div>
+      <div class="demo-body">
+        <div class="cube-stage">
+          <div class="cube" id="cube">
+            <div class="face f1">A</div>
+            <div class="face f2">B</div>
+            <div class="face f3">C</div>
+            <div class="face f4">D</div>
+            <div class="face f5">E</div>
+            <div class="face f6">F</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>hover → slow · pure CSS</span><span>preserve-3d</span></div>
+    </figure>
+    <div class="pull">The browser has been a three-dimensional theatre for fifteen years; we have simply forgotten to stage plays in it.</div>
+  </section>
+
+  <!-- ============ III. SYNTH ============ -->
+  <section class="chapter reveal" id="synth">
+    <div class="chapter-head">
+      <div class="chap-num">III.</div>
+      <div>
+        <div class="chap-title">The Paper Synthesiser</div>
+      </div>
+      <div class="chap-meta">
+        <span>Web Audio API</span>
+        <span>Oscillator · Envelope · Filter</span>
+      </div>
+    </div>
+    <p class="lede">Your computer, without asking, contains a perfectly capable polyphonic synthesiser. The apparatus below wires five keys to oscillators, shapes each note with an ADSR envelope, and runs the result through a low-pass filter. Click a key, or press <span class="mono">A S D F G H J K</span> on the keyboard.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 3 · synthesizer.audio</div>
+        <div>polyphonic</div>
+      </div>
+      <div class="demo-body">
+        <div class="synth">
+          <div class="synth-controls">
+            <label>Wave
+              <select id="wave">
+                <option value="sine">sine</option>
+                <option value="triangle" selected>triangle</option>
+                <option value="sawtooth">saw</option>
+                <option value="square">square</option>
+              </select>
+            </label>
+            <label>Cutoff <input id="cutoff" type="range" min="200" max="8000" value="2800"/></label>
+            <label>Release <input id="release" type="range" min="50" max="2000" value="400"/></label>
+            <button class="btn red" id="demo-song">▶ play demo</button>
+          </div>
+          <div class="keyboard" id="kb"></div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>click · or · A S D F G H J K · W E · T Y U</span><span>44.1 kHz</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ IV. LIFE ============ -->
+  <section class="chapter reveal" id="life-sec">
+    <div class="chapter-head">
+      <div class="chap-num">IV.</div>
+      <div>
+        <div class="chap-title">Conway &amp; the Glider</div>
+      </div>
+      <div class="chap-meta">
+        <span>Cellular automaton</span>
+        <span>B3 / S23</span>
+      </div>
+    </div>
+    <p class="lede">A cell lives if exactly three neighbours surround it, or if two surround it and it was already alive. From these two rules, jointly called <span class="italic">B3/S23</span>, entire civilisations emerge: still lifes, oscillators, spaceships, guns. Click the grid to draw, or load one of the presets.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 4 · game_of_life.canvas</div>
+        <div>cells: <span id="life-cells">—</span></div>
+      </div>
+      <div class="demo-body"><canvas id="life"></canvas></div>
+      <div class="life-ctrl">
+        <button class="btn red" id="life-run">▶ run</button>
+        <button class="btn" id="life-step">step</button>
+        <button class="btn" id="life-clear">clear</button>
+        <button class="btn" id="life-random">random</button>
+        <button class="btn" id="life-glider">+ glider gun</button>
+        <span style="margin-left:auto">gen: <span id="life-gen">0</span></span>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ============ V. CHART ============ -->
+  <section class="chapter reveal" id="chart-sec">
+    <div class="chapter-head">
+      <div class="chap-num">V.</div>
+      <div>
+        <div class="chap-title">A Chart That Animates Itself</div>
+      </div>
+      <div class="chap-meta">
+        <span>SVG · Smooth path</span>
+        <span>Catmull–Rom · to · Bézier</span>
+      </div>
+    </div>
+    <p class="lede">A line chart plotted as a Bézier curve through Catmull&ndash;Rom interpolation, animated on scroll-into-view and reshaped every few seconds with fresh data. Points emerge. Gridlines breathe. Change is visible.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 5 · time_series.svg</div>
+        <div>24 periods</div>
+      </div>
+      <div class="demo-body">
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="chart-caption">Synthetic market index · randomised every 6 seconds</div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>smooth interpolation</span><span>24 bars</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ VI. PHYSICS ============ -->
+  <section class="chapter reveal" id="physics-sec">
+    <div class="chapter-head">
+      <div class="chap-num">VI.</div>
+      <div>
+        <div class="chap-title">Unruly Particles</div>
+      </div>
+      <div class="chap-meta">
+        <span>Verlet · Collisions</span>
+        <span>Mouse-drag gravity</span>
+      </div>
+    </div>
+    <p class="lede">Thirty-six little worlds in a jar. Each has mass, position, velocity; each obeys gravity, bounces against the walls, and resolves collisions with its neighbours by elastic impulse. Drag with your cursor to pull them into orbit. They will bicker.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 6 · particles.physics</div>
+        <div>36 bodies</div>
+      </div>
+      <div class="demo-body"><canvas id="physics" aria-label="Particle physics sandbox"></canvas></div>
+      <div class="demo-footer"><span>drag → attract · click → burst</span><span>60 Hz step</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ VII. SNAKE ============ -->
+  <section class="chapter reveal" id="snake-sec">
+    <div class="chapter-head">
+      <div class="chap-num">VII.</div>
+      <div>
+        <div class="chap-title">Ouroboros, a Game</div>
+      </div>
+      <div class="chap-meta">
+        <span>Canvas · keyboard</span>
+        <span>The oldest new game</span>
+      </div>
+    </div>
+    <p class="lede">Eat the red square. Grow. Do not collide with yourself. The grid is 20&times;20 cells. Control with arrow keys or the touch pad to the right. High score persists for the session.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 7 · snake.game</div>
+        <div>20 × 20</div>
+      </div>
+      <div class="demo-body">
+        <div class="snake-wrap">
+          <canvas id="snake" width="600" height="600"></canvas>
+          <div class="snake-side">
+            <div>
+              <h4>Score</h4>
+              <div class="score" id="snake-score">0</div>
+            </div>
+            <div>
+              <h4>Best</h4>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:20px" id="snake-best">0</div>
+            </div>
+            <div>
+              <h4>Controls</h4>
+              <div style="padding-top:4px">← ↑ → ↓ · WASD</div>
+              <div class="snake-dir">
+                <button class="btn up" data-d="U">↑</button>
+                <button class="btn lt" data-d="L">←</button>
+                <button class="btn dn" data-d="D">↓</button>
+                <button class="btn rt" data-d="R">→</button>
+              </div>
+            </div>
+            <button class="btn red" id="snake-start">▶ new game</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-footer"><span id="snake-msg">press any arrow to begin</span><span>pure canvas</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ VIII. CSS ART ============ -->
+  <section class="chapter reveal" id="cssart">
+    <div class="chapter-head">
+      <div class="chap-num">VIII.</div>
+      <div>
+        <div class="chap-title">A Landscape in Pure CSS</div>
+      </div>
+      <div class="chap-meta">
+        <span>No images · no SVG</span>
+        <span>Clip-path · gradients · shadows</span>
+      </div>
+    </div>
+    <p class="lede">The scene below is built entirely from gradients, border-radii, clip-paths and box-shadows. Not a single image was loaded. The sun bobs; the pelican crosses the screen every fourteen seconds; the mountains remain mountainous.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 8 · landscape.css</div>
+        <div>0 network requests</div>
+      </div>
+      <div class="demo-body">
+        <div class="css-art-stage">
+          <div class="sun"></div>
+          <div class="mountain"></div>
+          <div class="mountain-2"></div>
+          <div class="palm"></div>
+          <div class="palm p2"></div>
+          <div class="pelican">~</div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>clip-path polygons</span><span>CSS keyframes</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ IX. GLITCH ============ -->
+  <section class="chapter reveal" id="glitch">
+    <div class="chapter-head">
+      <div class="chap-num">IX.</div>
+      <div>
+        <div class="chap-title">A Broken Type Machine</div>
+      </div>
+      <div class="chap-meta">
+        <span>RGB split · scramble</span>
+        <span>Pseudo-elements</span>
+      </div>
+    </div>
+    <p class="lede">Beneath every beautiful piece of typography lurks the ghost of a misregistered printing press. The headline below is typeset three times at once &mdash; cyan, magenta, black &mdash; and each layer drifts on its own nervous clock. Text beneath scrambles itself letter by letter as though a teletype is remembering what it wants to say.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 9 · glitch.type</div>
+        <div>CSS ::before / ::after</div>
+      </div>
+      <div class="demo-body">
+        <div class="glitch-stage">
+          <div style="text-align:center">
+            <div class="glitch" data-text="ERRATUM">ERRATUM</div>
+            <div class="scramble" id="scramble">&gt; INITIATING SEQUENCE...</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>clip-path · mix-blend-mode</span><span>one variable font</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ X. KINETIC TYPOGRAPHY ============ -->
+  <section class="chapter reveal" id="kinetic">
+    <div class="chapter-head">
+      <div class="chap-num">X.</div>
+      <div>
+        <div class="chap-title">The Elastic Letter</div>
+      </div>
+      <div class="chap-meta">
+        <span>Variable font axes</span>
+        <span>Opsz · Soft · Weight</span>
+      </div>
+    </div>
+    <p class="lede">A single font file &mdash; Fraunces &mdash; contains not a letterform but a continent of them. Its axes bend optical size, weight, and softness along continuous ranges. Drag the sliders; move your cursor across the word. The glyphs respire. What used to demand twelve separate metal punches now asks only a number.</p>
+
+    <figure class="demo">
+      <div class="demo-head">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div>FIGURE 10 · fraunces.axes</div>
+        <div>variable font</div>
+      </div>
+      <div class="demo-body">
+        <div class="kinetic-stage" id="kinetic-stage">
+          <div class="kinetic-word" id="kinetic-word">
+            Type<em>faced</em>
+          </div>
+          <div class="kinetic-controls">
+            <label class="kc">
+              <span class="kc-head"><span>OPSZ</span><b id="k-opsz-v">80</b></span>
+              <input type="range" id="k-opsz" min="9" max="144" value="80"/>
+            </label>
+            <label class="kc">
+              <span class="kc-head"><span>SOFT</span><b id="k-soft-v">50</b></span>
+              <input type="range" id="k-soft" min="0" max="100" value="50"/>
+            </label>
+            <label class="kc">
+              <span class="kc-head"><span>WGHT</span><b id="k-wght-v">700</b></span>
+              <input type="range" id="k-wght" min="100" max="900" value="700"/>
+            </label>
+          </div>
+          <div class="kinetic-hint">move cursor → warp · click word → cycle specimen · type to write</div>
+        </div>
+      </div>
+      <div class="demo-footer"><span>one font file · infinite instances</span><span>CSS font-variation-settings</span></div>
+    </figure>
+  </section>
+
+  <!-- ============ XI. COLOPHON ============ -->
+  <section class="colophon reveal" id="colophon">
+    <div class="ornament">⁂</div>
+    <h3>Colophon</h3>
+    <p>
+      Eleven apparatuses, assembled by hand in a single document and served from a single file.
+      Typeset in <span class="italic">Fraunces</span> and <span class="mono" style="font-size:14px">JetBrains Mono</span>.
+      No framework, no build step, no network save for the two typefaces.
+      The whole compendium &mdash; HTML, CSS, JavaScript &mdash; runs entirely in your browser and is yours to keep.
+    </p>
+    <div class="ornament">⁂</div>
+    <p style="margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">
+      Set, printed &amp; bound by Mohamed Badr · MMXXVI
+    </p>
+  </section>
+</div>
+
+<script>
+/* ================================================================
+   UTILITIES
+================================================================= */
+const $  = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const TAU = Math.PI * 2;
+
+/* masthead date */
+const d = new Date();
+$('#today').textContent = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).toUpperCase();
+
+/* reveal on scroll */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.1 });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* ================================================================
+   INTRO / PRESS PRINT
+================================================================= */
+(() => {
+  const overlay = $('#intro-overlay');
+  const title = $('#title-main');
+
+  // split title into per-letter spans
+  $$('.letters', title).forEach(span => {
+    const text = span.dataset.text || '';
+    span.innerHTML = [...text].map((c,i) =>
+      `<span class="ltr" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`
+    ).join('');
+  });
+
+  // trigger sequence
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      overlay.classList.add('gone');
+      title.classList.add('loaded');
+      document.body.classList.add('loaded');
+    }, 900);
+    setTimeout(() => {
+      overlay.remove();
+      $('#chapter-nav').classList.add('show');
+      $('#shortcut-hint').classList.add('show');
+    }, 1800);
+  });
+})();
+
+/* ================================================================
+   CUSTOM CURSOR (ink dot + lagging ring)
+================================================================= */
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const dot = $('.cursor-dot'), ring = $('.cursor-ring');
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let rx = mx, ry = my;
+
+  window.addEventListener('pointermove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate3d(${mx-3}px, ${my-3}px, 0)`;
+  });
+
+  function tick(){
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.transform = `translate3d(${rx-17}px, ${ry-17}px, 0)`;
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  const hoverSel = 'a, button, .key, .toc a, .btn, [data-cursor="ink"], input[type="range"], select';
+  document.addEventListener('pointerover', (e) => {
+    if (e.target.closest(hoverSel)) document.body.classList.add('cur-hover');
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (e.target.closest(hoverSel)) document.body.classList.remove('cur-hover');
+  });
+  document.addEventListener('pointerdown', () => document.body.classList.add('cur-press'));
+  document.addEventListener('pointerup', () => document.body.classList.remove('cur-press'));
+  document.addEventListener('pointerover', (e) => {
+    if (e.target.matches('input[type="text"], textarea')) document.body.classList.add('cur-text');
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (e.target.matches('input[type="text"], textarea')) document.body.classList.remove('cur-text');
+  });
+})();
+
+/* ================================================================
+   SCROLL PROGRESS RAIL
+================================================================= */
+(() => {
+  const rail = $('#scroll-progress');
+  function upd(){
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    rail.style.setProperty('--sp', pct + '%');
+  }
+  window.addEventListener('scroll', upd, { passive: true });
+  upd();
+})();
+
+/* ================================================================
+   CHAPTER NAV · section tracking
+================================================================= */
+(() => {
+  const nav = $('#chapter-nav');
+  const links = $$('#chapter-nav a');
+  const stCh = $('#st-chapter');
+  const chapLabels = {
+    'genart-sec':'I · Drift', 'cube':'II · Solid', 'synth':'III · Synth',
+    'life-sec':'IV · Life', 'chart-sec':'V · Chart', 'physics-sec':'VI · Physics',
+    'snake-sec':'VII · Snake', 'cssart':'VIII · Landscape', 'glitch':'IX · Glitch',
+    'kinetic':'X · Elastic', 'colophon':'XI · Colophon'
+  };
+
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting){
+        const id = en.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+        if (stCh && chapLabels[id]) stCh.textContent = chapLabels[id];
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+  sections.forEach(s => spy.observe(s));
+
+  // keyboard: 1-9, 0 for chapter X, shift+0 for XI
+  window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    if ($('#shortcut-modal').classList.contains('open')) return;
+    const map = {'1':0,'2':1,'3':2,'4':3,'5':4,'6':5,'7':6,'8':7,'9':8,'0':9};
+    if (map[e.key] !== undefined && links[map[e.key]]){
+      const target = document.querySelector(links[map[e.key]].getAttribute('href'));
+      if (target){ e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+  });
+})();
+
+/* ================================================================
+   THEME TOGGLE (Day · Night Edition)
+================================================================= */
+(() => {
+  const buttons = $$('#theme-toggle button');
+  function set(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    buttons.forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => set(b.dataset.theme)));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key.toLowerCase() === 't'){
+      const cur = document.documentElement.getAttribute('data-theme');
+      set(cur === 'night' ? 'day' : 'night');
+    }
+  });
+})();
+
+/* ================================================================
+   SHORTCUT HINT / MODAL
+================================================================= */
+(() => {
+  const hint = $('#shortcut-hint'), modal = $('#shortcut-modal');
+  function open(){ modal.classList.add('open'); }
+  function close(){ modal.classList.remove('open'); }
+  hint.addEventListener('click', open);
+  modal.addEventListener('click', close);
+  window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === '?'){ e.preventDefault(); modal.classList.contains('open') ? close() : open(); }
+    if (e.key === 'Escape') close();
+  });
+})();
+
+/* ================================================================
+   LIVE STATS STRIP · session timer + '.' toggle
+================================================================= */
+(() => {
+  const strip = $('#stats-strip');
+  const timeEl = $('#st-time');
+  const start = Date.now();
+  function fmt(s){
+    const m = Math.floor(s/60), r = s%60;
+    return String(m).padStart(2,'0') + ':' + String(r).padStart(2,'0');
+  }
+  setInterval(() => {
+    timeEl.textContent = fmt(Math.floor((Date.now() - start)/1000));
+  }, 1000);
+  window.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea, select')) return;
+    if (e.key === '.') strip.classList.toggle('hide');
+  });
+})();
+
+/* ================================================================
+   WORD-BY-WORD REVEAL for ledes
+================================================================= */
+(() => {
+  $$('.lede').forEach(p => {
+    const nodes = [...p.childNodes];
+    p.innerHTML = '';
+    let wi = 0;
+    let firstWordHandled = false;  // keep first word as plain text so ::first-letter drop cap works
+    nodes.forEach(node => {
+      if (node.nodeType === Node.TEXT_NODE){
+        const words = node.textContent.split(/(\s+)/);
+        words.forEach(w => {
+          if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(w)); return; }
+          if (!w) return;
+          if (!firstWordHandled){
+            p.appendChild(document.createTextNode(w));
+            firstWordHandled = true;
+            return;
+          }
+          const span = document.createElement('span');
+          span.className = 'word-reveal';
+          span.innerHTML = `<span style="--i:${wi++}">${w}</span>`;
+          p.appendChild(span);
+        });
+      } else {
+        const clone = node.cloneNode(true);
+        const span = document.createElement('span');
+        span.className = 'word-reveal';
+        const inner = document.createElement('span');
+        inner.style.setProperty('--i', wi++);
+        inner.appendChild(clone);
+        span.appendChild(inner);
+        p.appendChild(span);
+      }
+    });
+    const ledeIO = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting){
+        $$('.word-reveal', p).forEach(w => w.classList.add('in'));
+        p.classList.add('in');
+        ledeIO.disconnect();
+      }
+    }, { threshold: 0.15 });
+    ledeIO.observe(p);
+  });
+})();
+
+/* ================================================================
+   PER-LETTER CHAPTER TITLES
+================================================================= */
+(() => {
+  $$('.chap-title').forEach(el => {
+    const text = el.textContent;
+    el.classList.add('letter-reveal');
+    el.innerHTML = [...text].map((c, i) =>
+      `<span class="ltr" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</span>`
+    ).join('');
+    const sec = el.closest('.chapter');
+    if (!sec) return;
+    const tIO = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting){ el.classList.add('in'); tIO.disconnect(); }
+    }, { threshold: 0.2 });
+    tIO.observe(sec);
+  });
+})();
+
+/* ================================================================
+   MAGNETIC BUTTONS + 3D DEMO TILT
+================================================================= */
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  // magnetic pull on important buttons
+  $$('#theme-toggle, #shortcut-hint, .btn.red').forEach(el => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width/2)) * 0.18;
+      const dy = (e.clientY - (r.top + r.height/2)) * 0.18;
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+
+  // subtle 3D tilt on demo cards (not inside canvas interactions)
+  $$('.demo').forEach(card => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      // very light tilt so canvases stay readable
+      card.style.setProperty('--rx', (-py * 2.5) + 'deg');
+      card.style.setProperty('--ry', ( px * 2.5) + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  });
+})();
+
+/* ================================================================
+   PARALLAX · CSS LANDSCAPE
+================================================================= */
+(() => {
+  const stage = document.querySelector('.css-art-stage');
+  if (!stage) return;
+  const sun = stage.querySelector('.sun');
+  const m1 = stage.querySelector('.mountain');
+  const m2 = stage.querySelector('.mountain-2');
+  const p1 = stage.querySelector('.palm');
+  const p2 = stage.querySelector('.palm.p2');
+  let inView = false;
+  const iop = new IntersectionObserver((e) => { inView = e[0].isIntersecting; }, { threshold: 0.05 });
+  iop.observe(stage);
+
+  function upd(){
+    if (inView){
+      const rect = stage.getBoundingClientRect();
+      const mid = window.innerHeight/2;
+      const off = (rect.top + rect.height/2 - mid) / window.innerHeight; // -1..1 roughly
+      if (sun) sun.style.transform = `translateY(${off * 40}px)`;
+      if (m1)  m1.style.transform  = `translateY(${off * 20}px)`;
+      if (m2)  m2.style.transform  = `translateY(${off * 14}px)`;
+      if (p1)  p1.style.transform  = `translateY(${off * -8}px)`;
+      if (p2)  p2.style.transform  = `translateY(${off * -10}px)`;
+    }
+    requestAnimationFrame(upd);
+  }
+  upd();
+})();
+
+/* ================================================================
+   II · CUBE · drag to rotate (pauses auto-spin while dragging)
+================================================================= */
+(() => {
+  const stage = document.querySelector('.cube-stage');
+  const cube = document.getElementById('cube');
+  if (!stage || !cube) return;
+
+  let dragging = false;
+  let sx = 0, sy = 0;        // start pointer
+  let rx = -20, ry = 0;      // current rotation (matches initial CSS)
+  let arx = -20, ary = 0;    // rotation at drag start
+  let prevAnim = '';
+
+  stage.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    sx = e.clientX; sy = e.clientY;
+    arx = rx; ary = ry;
+    prevAnim = cube.style.animation;
+    cube.style.animation = 'none';
+    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    stage.setPointerCapture?.(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    ry = ary + dx * 0.45;
+    rx = Math.max(-75, Math.min(75, arx - dy * 0.35));
+    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  function end(){
+    if (!dragging) return;
+    dragging = false;
+    // Smoothly resume spin from current ry
+    cube.style.animation = '';
+    cube.style.transform = '';
+    // restart CSS animation from current angle via a quick keyframe override
+    const style = document.createElement('style');
+    const name = 'cube-resume-' + Date.now();
+    style.textContent = `@keyframes ${name}{0%{transform:rotateX(${rx}deg) rotateY(${ry}deg)}100%{transform:rotateX(-20deg) rotateY(${ry + 360}deg)}}`;
+    document.head.appendChild(style);
+    cube.style.animation = `${name} 22s linear infinite`;
+    setTimeout(() => style.remove(), 100);
+  }
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  stage.addEventListener('pointerleave', end);
+})();
+
+/* ================================================================
+   IX · GLITCH · RGB split responds to cursor proximity
+================================================================= */
+(() => {
+  const stage = document.querySelector('.glitch-stage');
+  const glitch = document.querySelector('.glitch');
+  if (!stage || !glitch) return;
+
+  let inside = false, tx = 0, ty = 0, cx = 0, cy = 0;
+  stage.addEventListener('pointerenter', () => inside = true);
+  stage.addEventListener('pointerleave', () => { inside = false; tx = ty = 0; });
+  stage.addEventListener('pointermove', (e) => {
+    const r = glitch.getBoundingClientRect();
+    const mx = e.clientX - (r.left + r.width/2);
+    const my = e.clientY - (r.top + r.height/2);
+    // invert so the RGB channels appear to run away from the cursor
+    tx = -mx * 0.04;
+    ty = -my * 0.04;
+  });
+
+  function tick(){
+    cx += (tx - cx) * 0.12;
+    cy += (ty - cy) * 0.12;
+    // scale the existing CSS effect with custom props read at runtime
+    glitch.style.setProperty('--gx', cx.toFixed(2) + 'px');
+    glitch.style.setProperty('--gy', cy.toFixed(2) + 'px');
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // Add a CSS block that reads these vars — only override when hovering
+  const s = document.createElement('style');
+  s.textContent = `
+    .glitch-stage:hover .glitch::before{
+      animation-play-state:paused;
+      transform:translate(calc(4px + var(--gx,0px)), var(--gy,0px)) !important;
+      transition:transform .08s linear;
+    }
+    .glitch-stage:hover .glitch::after{
+      animation-play-state:paused;
+      transform:translate(calc(-4px + (var(--gx,0px) * -1)), calc(var(--gy,0px) * -1)) !important;
+      transition:transform .08s linear;
+    }
+  `;
+  document.head.appendChild(s);
+})();
+
+/* ================================================================
+   X · KINETIC TYPOGRAPHY (variable font playground)
+================================================================= */
+(() => {
+  const stage = $('#kinetic-stage');
+  if (!stage) return;
+  const word = $('#kinetic-word');
+  const opsz = $('#k-opsz'), soft = $('#k-soft'), wght = $('#k-wght');
+  const vO = $('#k-opsz-v'), vS = $('#k-soft-v'), vW = $('#k-wght-v');
+  const specimens = ['Type<em>faced</em>', 'Ob<em>scura</em>', 'El<em>astic</em>', 'Fra<em>unces</em>', 'Com<em>pendium</em>', 'Ink &amp; <em>Pixel</em>'];
+  let idx = 0;
+
+  function applyVars(){
+    word.style.setProperty('--kOpsz', opsz.value);
+    word.style.setProperty('--kSoft', soft.value);
+    word.style.setProperty('--kWght', wght.value);
+    vO.textContent = opsz.value;
+    vS.textContent = soft.value;
+    vW.textContent = wght.value;
+  }
+  [opsz, soft, wght].forEach(s => s.addEventListener('input', applyVars));
+  applyVars();
+
+  // Cursor-driven warp (only when pointer is inside the stage)
+  let inside = false;
+  stage.addEventListener('pointerenter', () => inside = true);
+  stage.addEventListener('pointerleave', () => inside = false);
+  stage.addEventListener('pointermove', (e) => {
+    if (!inside) return;
+    const r = stage.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;   // 0..1
+    const py = (e.clientY - r.top) / r.height;   // 0..1
+    const o = Math.round(9 + px * 135);          // 9..144
+    const s = Math.round(py * 100);              // 0..100
+    const w = Math.round(100 + (1 - py) * 800);  // 900..100
+    word.style.setProperty('--kOpsz', o);
+    word.style.setProperty('--kSoft', s);
+    word.style.setProperty('--kWght', w);
+    vO.textContent = o; vS.textContent = s; vW.textContent = w;
+    opsz.value = o; soft.value = s; wght.value = w;
+  });
+
+  word.addEventListener('click', () => {
+    idx = (idx + 1) % specimens.length;
+    word.innerHTML = specimens[idx];
+  });
+
+  // typing changes content (when stage is in view)
+  let typing = '';
+  let stageVisible = false;
+  const kio = new IntersectionObserver((e) => { stageVisible = e[0].isIntersecting; }, { threshold: 0.3 });
+  kio.observe(stage);
+
+  window.addEventListener('keydown', (e) => {
+    if (!stageVisible) return;
+    if (e.target.matches('input, textarea, select')) return;
+    if ($('#shortcut-modal').classList.contains('open')) return;
+    if (e.key === 'Backspace'){
+      typing = typing.slice(0, -1);
+      e.preventDefault();
+    } else if (e.key.length === 1 && /[a-zA-Z ]/.test(e.key)){
+      if (typing.length < 14) typing += e.key;
+    } else return;
+    if (typing.length){
+      const split = Math.ceil(typing.length / 2);
+      const a = typing.slice(0, split), b = typing.slice(split);
+      word.innerHTML = b ? `${a}<em>${b}</em>` : a;
+    } else {
+      word.innerHTML = specimens[idx];
+    }
+  });
+})();
+
+/* hi-dpi canvas helper */
+function fitCanvas(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width  = Math.round(rect.width  * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: rect.width, h: rect.height, dpr };
+}
+
+/* ================================================================
+   I · GENERATIVE FLOW FIELD
+================================================================= */
+(() => {
+  const canvas = $('#genart');
+  let ctx, W, H, mouse = { x: -9999, y: -9999 }, particles = [];
+  const N = 2500;
+  let t = 0, lastFPS = performance.now(), frames = 0;
+
+  function reset(){
+    const fit = fitCanvas(canvas); ctx = fit.ctx; W = fit.w; H = fit.h;
+    particles = Array.from({ length: N }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      px: 0, py: 0, life: rand(40, 240),
+    }));
+    particles.forEach(p => { p.px = p.x; p.py = p.y; });
+    ctx.fillStyle = '#f2ecdf'; ctx.fillRect(0, 0, W, H);
+  }
+
+  function field(x, y){
+    const s = 0.0028;
+    const a = Math.sin(x * s + t * 0.6) * Math.cos(y * s * 1.3 - t * 0.4) * 1.6;
+    const b = Math.cos(x * s * 0.9 - t * 0.3) + Math.sin(y * s * 1.1 + t * 0.5);
+    let ang = (a + b) * Math.PI;
+    const dx = x - mouse.x, dy = y - mouse.y, dist = Math.hypot(dx, dy);
+    if (dist < 180){
+      const push = (1 - dist / 180) * 2.2;
+      ang += Math.atan2(dy, dx) * push * 0.4;
+    }
+    return ang;
+  }
+
+  function step(){
+    t += 0.008;
+    ctx.fillStyle = 'rgba(242,236,223,0.045)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.lineWidth = 0.7;
+
+    for (let i = 0; i < particles.length; i++){
+      const p = particles[i];
+      const ang = field(p.x, p.y);
+      p.px = p.x; p.py = p.y;
+      p.x += Math.cos(ang) * 1.2;
+      p.y += Math.sin(ang) * 1.2;
+      p.life--;
+
+      const hue = (ang * 180 / Math.PI + 360) % 360;
+      if (hue < 40 || hue > 320) ctx.strokeStyle = 'rgba(184,40,30,0.55)';
+      else if (hue < 140) ctx.strokeStyle = 'rgba(192,138,46,0.45)';
+      else if (hue < 230) ctx.strokeStyle = 'rgba(36,70,95,0.5)';
+      else ctx.strokeStyle = 'rgba(26,24,20,0.35)';
+
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+
+      if (p.life < 0 || p.x < 0 || p.x > W || p.y < 0 || p.y > H){
+        p.x = Math.random() * W; p.y = Math.random() * H;
+        p.px = p.x; p.py = p.y; p.life = rand(40, 240);
+      }
+    }
+
+    frames++;
+    if (performance.now() - lastFPS > 1000){
+      const fpsTxt = frames + ' fps';
+      $('#genart-fps').textContent = fpsTxt;
+      const stFps = $('#st-fps'); if (stFps) stFps.textContent = frames;
+      const stP = $('#st-particles'); if (stP) stP.textContent = N;
+      frames = 0; lastFPS = performance.now();
+    }
+    requestAnimationFrame(step);
+  }
+
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+  canvas.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  canvas.addEventListener('click', reset);
+  window.addEventListener('resize', reset);
+
+  reset(); step();
+})();
+
+/* ================================================================
+   III · WEB AUDIO SYNTH
+================================================================= */
+(() => {
+  const kb = $('#kb');
+  // C major across one-and-a-third octaves, white keys
+  const whites = [
+    { n: 'C4', f: 261.63, k: 'a' },
+    { n: 'D4', f: 293.66, k: 's' },
+    { n: 'E4', f: 329.63, k: 'd' },
+    { n: 'F4', f: 349.23, k: 'f' },
+    { n: 'G4', f: 392.00, k: 'g' },
+    { n: 'A4', f: 440.00, k: 'h' },
+    { n: 'B4', f: 493.88, k: 'j' },
+    { n: 'C5', f: 523.25, k: 'k' },
+  ];
+  // black keys positioned between whites (indices 0,1,3,4,5)
+  const blacks = [
+    { n: 'C#4', f: 277.18, k: 'w', after: 0 },
+    { n: 'D#4', f: 311.13, k: 'e', after: 1 },
+    { n: 'F#4', f: 369.99, k: 't', after: 3 },
+    { n: 'G#4', f: 415.30, k: 'y', after: 4 },
+    { n: 'A#4', f: 466.16, k: 'u', after: 5 },
+  ];
+
+  whites.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'key';
+    el.dataset.freq = w.f; el.dataset.k = w.k;
+    el.innerHTML = `<span class="lbl">${w.k.toUpperCase()}</span>`;
+    kb.appendChild(el);
+  });
+  // position blacks based on after-white index; whites share space equally
+  const wN = whites.length;
+  blacks.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'key black';
+    el.dataset.freq = b.f; el.dataset.k = b.k;
+    const leftPct = ((b.after + 1) / wN) * 100;
+    el.style.left = `calc(${leftPct}% - 3.25%)`;
+    el.innerHTML = `<span class="lbl">${b.k.toUpperCase()}</span>`;
+    kb.appendChild(el);
+  });
+
+  let actx = null, master, filter;
+  function ensure(){
+    if (actx) return;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    filter = actx.createBiquadFilter(); filter.type = 'lowpass';
+    filter.frequency.value = parseFloat($('#cutoff').value);
+    master = actx.createGain(); master.gain.value = 0.28;
+    filter.connect(master).connect(actx.destination);
+  }
+  $('#cutoff').addEventListener('input', e => { if (filter) filter.frequency.value = parseFloat(e.target.value); });
+
+  function play(freq){
+    ensure();
+    const o = actx.createOscillator(); o.type = $('#wave').value;
+    o.frequency.value = freq;
+    const g = actx.createGain(); g.gain.value = 0;
+    o.connect(g).connect(filter);
+    const now = actx.currentTime;
+    const rel = parseFloat($('#release').value) / 1000;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.9, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.4, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08 + rel);
+    o.start(now); o.stop(now + 0.1 + rel);
+  }
+
+  const pressed = new Set();
+  function pressKey(el){
+    if (!el || pressed.has(el)) return;
+    pressed.add(el); el.classList.add('active');
+    play(parseFloat(el.dataset.freq));
+    setTimeout(() => { el.classList.remove('active'); pressed.delete(el); }, 180);
+  }
+
+  $$('.key', kb).forEach(el => {
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); pressKey(el); });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const el = $$('.key', kb).find(k => k.dataset.k === e.key.toLowerCase());
+    if (el) pressKey(el);
+  });
+
+  // demo song: a pleasing arpeggio
+  $('#demo-song').addEventListener('click', () => {
+    const melody = ['C4','E4','G4','B4','C5','B4','G4','E4','D4','F4','A4','C5','D4','F4','A4','C5'];
+    const map = Object.fromEntries([...whites, ...blacks].map(x => [x.n, x.f]));
+    melody.forEach((n, i) => {
+      setTimeout(() => {
+        const el = $$('.key', kb).find(k => parseFloat(k.dataset.freq) === map[n]);
+        if (el) pressKey(el);
+      }, i * 220);
+    });
+  });
+})();
+
+/* ================================================================
+   IV · GAME OF LIFE
+================================================================= */
+(() => {
+  const canvas = $('#life');
+  let ctx, W, H, cols, rows, cell = 10;
+  let grid, running = false, gen = 0, iv = null, drawing = false, paintVal = 1;
+
+  function init(){
+    const fit = fitCanvas(canvas); ctx = fit.ctx; W = fit.w; H = fit.h;
+    cols = Math.floor(W / cell); rows = Math.floor(H / cell);
+    if (!grid || grid.length !== cols) {
+      grid = Array.from({ length: cols }, () => new Uint8Array(rows));
+      seedRandom();
+    }
+    draw();
+  }
+
+  function seedRandom(){
+    for (let x = 0; x < cols; x++)
+      for (let y = 0; y < rows; y++)
+        grid[x][y] = Math.random() < 0.22 ? 1 : 0;
+    gen = 0; updateStats();
+  }
+  function clear(){
+    for (let x = 0; x < cols; x++) grid[x].fill(0);
+    gen = 0; updateStats(); draw();
+  }
+
+  function draw(){
+    ctx.fillStyle = '#f2ecdf'; ctx.fillRect(0, 0, W, H);
+    // subtle grid
+    ctx.strokeStyle = 'rgba(26,24,20,0.05)'; ctx.lineWidth = 1;
+    for (let x = 0; x <= cols; x++){ ctx.beginPath(); ctx.moveTo(x*cell,0); ctx.lineTo(x*cell,rows*cell); ctx.stroke(); }
+    for (let y = 0; y <= rows; y++){ ctx.beginPath(); ctx.moveTo(0,y*cell); ctx.lineTo(cols*cell,y*cell); ctx.stroke(); }
+    ctx.fillStyle = '#1a1814';
+    for (let x = 0; x < cols; x++)
+      for (let y = 0; y < rows; y++)
+        if (grid[x][y]) ctx.fillRect(x*cell+1, y*cell+1, cell-2, cell-2);
+  }
+
+  function step(){
+    const nxt = Array.from({ length: cols }, () => new Uint8Array(rows));
+    for (let x = 0; x < cols; x++){
+      for (let y = 0; y < rows; y++){
+        let n = 0;
+        for (let dx = -1; dx <= 1; dx++){
+          for (let dy = -1; dy <= 1; dy++){
+            if (!dx && !dy) continue;
+            const xx = (x + dx + cols) % cols;
+            const yy = (y + dy + rows) % rows;
+            n += grid[xx][yy];
+          }
+        }
+        nxt[x][y] = (grid[x][y] && (n === 2 || n === 3)) || (!grid[x][y] && n === 3) ? 1 : 0;
+      }
+    }
+    grid = nxt; gen++; updateStats(); draw();
+  }
+
+  function updateStats(){
+    let c = 0;
+    for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) c += grid[x][y];
+    $('#life-cells').textContent = c;
+    $('#life-gen').textContent = gen;
+    const stC = $('#st-cells'); if (stC) stC.textContent = c;
+  }
+
+  function toCell(e){
+    const r = canvas.getBoundingClientRect();
+    return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const { x, y } = toCell(e);
+    if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+    paintVal = grid[x][y] ? 0 : 1;
+    grid[x][y] = paintVal; drawing = true; updateStats(); draw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const { x, y } = toCell(e);
+    if (x < 0 || x >= cols || y < 0 || y >= rows) return;
+    grid[x][y] = paintVal; draw();
+  });
+  window.addEventListener('pointerup', () => { drawing = false; updateStats(); });
+
+  $('#life-run').addEventListener('click', function(){
+    running = !running;
+    this.textContent = running ? '❚❚ pause' : '▶ run';
+    if (running){ iv = setInterval(step, 90); }
+    else { clearInterval(iv); }
+  });
+  $('#life-step').addEventListener('click', step);
+  $('#life-clear').addEventListener('click', clear);
+  $('#life-random').addEventListener('click', () => { seedRandom(); draw(); });
+  $('#life-glider').addEventListener('click', () => {
+    clear();
+    // Gosper glider gun
+    const pts = [[1,5],[1,6],[2,5],[2,6],[11,5],[11,6],[11,7],[12,4],[12,8],[13,3],[13,9],[14,3],[14,9],[15,6],[16,4],[16,8],[17,5],[17,6],[17,7],[18,6],[21,3],[21,4],[21,5],[22,3],[22,4],[22,5],[23,2],[23,6],[25,1],[25,2],[25,6],[25,7],[35,3],[35,4],[36,3],[36,4]];
+    pts.forEach(([x, y]) => { if (x < cols && y < rows) grid[x+3][y+3] = 1; });
+    updateStats(); draw();
+  });
+
+  window.addEventListener('resize', () => { grid = null; init(); });
+  init();
+})();
+
+/* ================================================================
+   V · SVG ANIMATED CHART (CATMULL–ROM)
+================================================================= */
+(() => {
+  const svg = $('#chart');
+  const W = 800, H = 420, PAD = 48;
+
+  function genData(n = 24){
+    let v = 50 + rand(-15, 15);
+    return Array.from({ length: n }, (_, i) => {
+      v = clamp(v + rand(-8, 8), 8, 92);
+      return { x: i, y: v };
+    });
+  }
+
+  // Convert points to smooth Bezier path via Catmull-Rom
+  function smooth(points){
+    const p = points;
+    let d = `M ${p[0].sx.toFixed(1)} ${p[0].sy.toFixed(1)}`;
+    for (let i = 0; i < p.length - 1; i++){
+      const p0 = p[i - 1] || p[i];
+      const p1 = p[i];
+      const p2 = p[i + 1];
+      const p3 = p[i + 2] || p2;
+      const cp1x = p1.sx + (p2.sx - p0.sx) / 6;
+      const cp1y = p1.sy + (p2.sy - p0.sy) / 6;
+      const cp2x = p2.sx - (p3.sx - p1.sx) / 6;
+      const cp2y = p2.sy - (p3.sy - p1.sy) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.sx.toFixed(1)} ${p2.sy.toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function render(data){
+    const n = data.length;
+    const stepX = (W - PAD * 2) / (n - 1);
+    data.forEach((d, i) => {
+      d.sx = PAD + i * stepX;
+      d.sy = H - PAD - (d.y / 100) * (H - PAD * 2);
+    });
+
+    const grid = [];
+    for (let i = 0; i <= 4; i++){
+      const y = PAD + (i / 4) * (H - PAD * 2);
+      grid.push(`<line x1="${PAD}" x2="${W-PAD}" y1="${y}" y2="${y}" stroke="#1a1814" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.3"/>`);
+      grid.push(`<text x="${PAD-10}" y="${y+4}" text-anchor="end" fill="#6b6356" font-family="JetBrains Mono" font-size="10">${(100 - i*25)|0}</text>`);
+    }
+
+    // labels
+    const xlabels = data.map((d, i) => i % 4 === 0 ?
+      `<text x="${d.sx}" y="${H-PAD+18}" text-anchor="middle" fill="#6b6356" font-family="JetBrains Mono" font-size="10">${i}</text>` : '').join('');
+
+    const pathD = smooth(data);
+    // build area fill under curve
+    const areaD = pathD + ` L ${data[n-1].sx} ${H-PAD} L ${data[0].sx} ${H-PAD} Z`;
+
+    const dots = data.map((d, i) => `<circle cx="${d.sx}" cy="${d.sy}" r="3" fill="#b8281e" stroke="#f2ecdf" stroke-width="1.5" style="opacity:0"><animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="${i*0.04}s" fill="freeze"/></circle>`).join('');
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="gfill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#b8281e" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#b8281e" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <rect x="${PAD}" y="${PAD}" width="${W-PAD*2}" height="${H-PAD*2}" fill="none" stroke="#1a1814" stroke-width="1"/>
+      ${grid.join('')}
+      ${xlabels}
+      <path d="${areaD}" fill="url(#gfill)"/>
+      <path d="${pathD}" fill="none" stroke="#1a1814" stroke-width="2" stroke-linecap="round" stroke-dasharray="3000" stroke-dashoffset="3000">
+        <animate attributeName="stroke-dashoffset" from="3000" to="0" dur="1.6s" fill="freeze"/>
+      </path>
+      ${dots}
+      <text x="${PAD}" y="${PAD-14}" fill="#1a1814" font-family="JetBrains Mono" font-size="11" letter-spacing="1">INDEX · ${new Date().getFullYear()}</text>
+    `;
+  }
+
+  let data = genData();
+  // render when visible
+  const io2 = new IntersectionObserver((e) => {
+    if (e[0].isIntersecting){ render(data); io2.disconnect(); setInterval(() => { data = genData(); render(data); }, 6000); }
+  }, { threshold: 0.35 });
+  io2.observe(svg);
+})();
+
+/* ================================================================
+   VI · PHYSICS PARTICLES
+================================================================= */
+(() => {
+  const canvas = $('#physics');
+  let ctx, W, H, parts = [], mouse = { x: 0, y: 0, down: false };
+  const N = 36;
+  const palette = ['#b8281e','#c08a2e','#24465f','#1a1814'];
+
+  function init(){
+    const fit = fitCanvas(canvas); ctx = fit.ctx; W = fit.w; H = fit.h;
+    parts = Array.from({ length: N }, () => {
+      const r = rand(10, 26);
+      return {
+        x: rand(r, W - r), y: rand(r, H/2),
+        vx: rand(-2, 2), vy: rand(-1, 1),
+        r, m: r * r,
+        c: palette[(Math.random() * palette.length) | 0],
+      };
+    });
+  }
+
+  function step(){
+    // integrate
+    for (const p of parts){
+      p.vy += 0.18; // gravity
+      if (mouse.down){
+        const dx = mouse.x - p.x, dy = mouse.y - p.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 260){ p.vx += (dx/d) * 0.4; p.vy += (dy/d) * 0.4; }
+      }
+      p.x += p.vx; p.y += p.vy;
+      // walls
+      if (p.x < p.r){ p.x = p.r; p.vx = -p.vx * 0.82; }
+      if (p.x > W - p.r){ p.x = W - p.r; p.vx = -p.vx * 0.82; }
+      if (p.y < p.r){ p.y = p.r; p.vy = -p.vy * 0.82; }
+      if (p.y > H - p.r){ p.y = H - p.r; p.vy = -p.vy * 0.82; p.vx *= 0.985; }
+    }
+    // collisions (brute force; N is small)
+    for (let i = 0; i < parts.length; i++){
+      for (let j = i + 1; j < parts.length; j++){
+        const a = parts[i], b = parts[j];
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        const min = a.r + b.r;
+        if (d < min && d > 0.01){
+          const nx = dx / d, ny = dy / d;
+          const overlap = min - d;
+          a.x -= nx * overlap/2; a.y -= ny * overlap/2;
+          b.x += nx * overlap/2; b.y += ny * overlap/2;
+          const vrel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (vrel < 0){
+            const e = 0.9;
+            const jImp = -(1 + e) * vrel / (1/a.m + 1/b.m);
+            const ix = jImp * nx, iy = jImp * ny;
+            a.vx -= ix / a.m; a.vy -= iy / a.m;
+            b.vx += ix / b.m; b.vy += iy / b.m;
+          }
+        }
+      }
+    }
+    // render
+    ctx.fillStyle = '#f2ecdf'; ctx.fillRect(0, 0, W, H);
+    // subtle grid
+    ctx.strokeStyle = 'rgba(26,24,20,0.05)';
+    for (let x = 0; x < W; x += 40){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 40){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    for (const p of parts){
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU);
+      ctx.fillStyle = p.c; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#1a1814'; ctx.stroke();
+      // hi-light
+      ctx.beginPath(); ctx.arc(p.x - p.r*0.3, p.y - p.r*0.3, p.r*0.25, 0, TAU);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+    }
+    if (mouse.down){
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 260, 0, TAU);
+      ctx.strokeStyle = 'rgba(184,40,30,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    requestAnimationFrame(step);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.down = true;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+  window.addEventListener('pointerup', () => { mouse.down = false; });
+  window.addEventListener('resize', init);
+
+  init(); step();
+})();
+
+/* ================================================================
+   VII · SNAKE
+================================================================= */
+(() => {
+  const canvas = $('#snake');
+  const ctx = canvas.getContext('2d');
+  const GRID = 20; let CELL;
+  let snake, dir, next, food, running = false, alive = false, score = 0, best = 0, tick;
+
+  function fit(){
+    const size = Math.min(canvas.parentElement.clientWidth, 600);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = size * dpr; canvas.height = size * dpr;
+    canvas.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CELL = size / GRID;
+    draw();
+  }
+
+  function reset(){
+    snake = [{x: 10, y: 10},{x: 9, y: 10},{x: 8, y: 10}];
+    dir = {x: 1, y: 0}; next = {x: 1, y: 0};
+    placeFood(); score = 0; alive = true;
+    $('#snake-score').textContent = 0;
+    $('#snake-msg').textContent = 'arrows to move';
+  }
+
+  function placeFood(){
+    while (true){
+      const f = { x: (Math.random() * GRID) | 0, y: (Math.random() * GRID) | 0 };
+      if (!snake.some(s => s.x === f.x && s.y === f.y)){ food = f; return; }
+    }
+  }
+
+  function draw(){
+    if (!snake) return;
+    const size = GRID * CELL;
+    ctx.fillStyle = '#f2ecdf'; ctx.fillRect(0, 0, size, size);
+    // grid
+    ctx.strokeStyle = 'rgba(26,24,20,0.06)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID; i++){
+      ctx.beginPath(); ctx.moveTo(i*CELL, 0); ctx.lineTo(i*CELL, size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i*CELL); ctx.lineTo(size, i*CELL); ctx.stroke();
+    }
+    // food
+    ctx.fillStyle = '#b8281e';
+    ctx.fillRect(food.x*CELL + 3, food.y*CELL + 3, CELL - 6, CELL - 6);
+    // snake
+    snake.forEach((s, i) => {
+      ctx.fillStyle = i === 0 ? '#1a1814' : '#24465f';
+      ctx.fillRect(s.x*CELL + 2, s.y*CELL + 2, CELL - 4, CELL - 4);
+    });
+  }
+
+  function step(){
+    if (!alive) return;
+    dir = next;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID ||
+        snake.some(s => s.x === head.x && s.y === head.y)){
+      alive = false; running = false; clearInterval(tick);
+      $('#snake-msg').textContent = 'game over · press new game';
+      if (score > best){ best = score; $('#snake-best').textContent = best; }
+      return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y){
+      score++; $('#snake-score').textContent = score; placeFood();
+    } else { snake.pop(); }
+    draw();
+  }
+
+  function setDir(d){
+    const map = { U:{x:0,y:-1}, D:{x:0,y:1}, L:{x:-1,y:0}, R:{x:1,y:0} };
+    const nd = map[d]; if (!nd) return;
+    if (nd.x === -dir.x && nd.y === -dir.y) return;
+    next = nd;
+    if (!running && snake){ start(); }
+  }
+
+  function start(){
+    if (!alive) reset();
+    running = true; clearInterval(tick);
+    tick = setInterval(step, 110);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const m = { ArrowUp:'U', ArrowDown:'D', ArrowLeft:'L', ArrowRight:'R', w:'U', s:'D', a:'L', d:'R' };
+    if (m[e.key]){ e.preventDefault(); setDir(m[e.key]); }
+  });
+  $$('.snake-dir .btn').forEach(b => b.addEventListener('click', () => setDir(b.dataset.d)));
+  $('#snake-start').addEventListener('click', () => { reset(); start(); });
+
+  window.addEventListener('resize', fit);
+  reset(); fit();
+})();
+
+/* ================================================================
+   IX · SCRAMBLE
+================================================================= */
+(() => {
+  const el = $('#scramble');
+  const messages = [
+    '> ALL THAT WE BUILD IS PROVISIONAL.',
+    '> EVERY GLYPH IS AN ACT OF FAITH.',
+    '> THE PRESS IS LOOSE, AND YET IT PRINTS.',
+    '> WRITTEN IN PLAIN HTML AND NOTHING ELSE.',
+  ];
+  const chars = '!<>-_\\/[]{}—=+*^?#________';
+  let idx = 0;
+
+  function scramble(to, done){
+    const from = el.textContent;
+    const len = Math.max(from.length, to.length);
+    const queue = Array.from({ length: len }, (_, i) => {
+      const start = Math.floor(Math.random() * 20);
+      const end = start + Math.floor(Math.random() * 30);
+      return { from: from[i] || '', to: to[i] || '', start, end };
+    });
+    let frame = 0;
+    (function run(){
+      let out = '', complete = 0;
+      for (const q of queue){
+        if (frame >= q.end){ complete++; out += q.to; }
+        else if (frame >= q.start){
+          if (!q.char || Math.random() < 0.28){ q.char = chars[(Math.random()*chars.length)|0]; }
+          out += q.char;
+        } else { out += q.from; }
+      }
+      el.textContent = out; frame++;
+      if (complete === queue.length) done && done();
+      else requestAnimationFrame(run);
+    })();
+  }
+
+  function loop(){
+    scramble(messages[idx], () => {
+      idx = (idx + 1) % messages.length;
+      setTimeout(loop, 2400);
+    });
+  }
+  const io3 = new IntersectionObserver((e) => { if (e[0].isIntersecting){ loop(); io3.disconnect(); } }, { threshold: 0.2 });
+  io3.observe(el);
+})();
+</script>
+</body>
+</html>
